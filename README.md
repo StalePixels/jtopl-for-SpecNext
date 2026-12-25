@@ -1,3 +1,23 @@
+# JTOPL for SpecNext
+
+The YM2413, the FM sound chip of the Japanese Master System, for [our Master System core](https://github.com/StalePixels/SMS-for-SpecNext) for the ZX Spectrum Next.
+
+This is a changed copy of **[JTOPL, by Jose Tejada](https://github.com/jotego/jtopl)**. For the original project, its documentation and its issues, go there.
+
+## What we changed
+
+The branch `specnext` is the original at commit [`526eacd`](https://github.com/jotego/jtopl/commit/526eacd) with these changes:
+
+- `hdl/jt2413.v` always has the large tremolo and vibrato depths, because the YM2413 has no register for them.
+- `hdl/jtopl_tables.v` is new. It has the sine and exponential tables of `hdl/jtopl_op.v`.
+- `hdl/jtopl_acc.v`, `hdl/jtopl_op.v`, `hdl/jtopll_reg.v` and `hdl/jtopll_reg_ch.v` are changed too. The head of each file says how.
+
+[See every changed line](https://github.com/StalePixels/jtopl-for-SpecNext/compare/526eacd...specnext). The licences are those of the original.
+
+---
+
+The README of the original project follows.
+
 # JTOPL FPGA Clone of Yamaha OPL hardware
 
 (c) Jose Tejada. You can show your appreciation by supporting [Patreon](https://patreon.com/jotego) releases. 
