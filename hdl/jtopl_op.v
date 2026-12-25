@@ -1,6 +1,14 @@
+// SMS for SpecNext
+//
+// The YM2413's operator, from JTOPL, hdl/jtopl_op.v at
+// 526eacdf83defe722bf6b03f9cce67455bbd0a56, with these changes:
+// - its sine and its exponential table are in jtopl_tables
+//
+// The original header, with its licence, follows.
+
 /* This file is part of JTOPL.
 
- 
+
     JTOPL program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
@@ -39,8 +47,8 @@ module jtopl_op(
     input   [9:0]   pg_phase_I,
     input   [1:0]   wavsel_I,
     input   [9:0]   eg_atten_II, // output from envelope generator
-    
-    
+
+
     output reg signed [12:0] op_result,
     output                   op_out,
     output                   con_out
@@ -153,7 +161,7 @@ end
 
 // REGISTER/CYCLE 1
 
-always @(posedge clk) if( cenop ) begin    
+always @(posedge clk) if( cenop ) begin
     if( OPL_TYPE==1 ) begin
         signbit_II <= phase[9];
         nullify_II <= 0;
@@ -165,15 +173,20 @@ end
 
 wire [11:0]  logsin_II;
 
-jtopl_logsin u_logsin (
-    .clk    ( clk           ),
-    .cen    ( cenop         ),
-    .addr   ( aux_I[7:0]    ),
-    .logsin ( logsin_II     )
+// both tables of the operator in one block RAM
+wire [9:0] mantissa_III;
+
+jtopl_tables u_tables(
+    .clk         ( clk           ),
+    .cen         ( cenop         ),
+    .logsin_addr ( aux_I[7:0]    ),
+    .logsin      ( logsin_II     ),
+    .exp_addr    ( level_II[7:0] ),
+    .exp         ( mantissa_III  )
 );
 
 // REGISTER/CYCLE 2
-// Sine table    
+// Sine table
 // Main sine table body
 
 always @(*) begin
@@ -184,25 +197,17 @@ always @(*) begin
     end
 end
 
-wire [9:0] mantissa_III;
 reg  [3:0] exponent_III;
 
-jtopl_exprom u_exprom(
-    .clk    ( clk           ),
-    .cen    ( cenop         ),
-    .addr   ( level_II[7:0] ),
-    .exp    ( mantissa_III  )
-);
-
 always @(posedge clk) if( cenop ) begin
-    exponent_III <= level_II[11:8];    
-    signbit_III  <= signbit_II;    
+    exponent_III <= level_II[11:8];
+    signbit_III  <= signbit_II;
 end
 
 // REGISTER/CYCLE 3
 // 2's complement & Carry-out discarded
 
-always @(*) begin    
+always @(*) begin
     // Floating-point to integer, and incorporating sign bit
     shifter = { 2'b01, mantissa_III,1'b0 } >> exponent_III;
 end

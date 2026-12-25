@@ -1,3 +1,11 @@
+// SMS for SpecNext
+//
+// The YM2413's registers of the channels, from JTOPL, hdl/jtopll_reg_ch.v at
+// 526eacdf83defe722bf6b03f9cce67455bbd0a56, with these changes:
+// - the loop variable is one, and no register, which ISE needs
+//
+// The original header, with its licence, follows.
+
 /* This file is part of JTOPL
 
     JTOPL program is free software: you can redistribute it and/or modify
@@ -56,7 +64,8 @@ reg  [2:0] reg_block[8:0];
 reg  [3:0] reg_vol  [8:0];
 reg  [3:0] reg_inst [8:0];
 reg  [8:0] reg_fnum [8:0];
-reg  [3:0] cur, i;
+reg  [3:0] cur;
+integer    i;
 
 assign rhyon_csr = rhy_csr[5];
 
@@ -111,7 +120,6 @@ always @(posedge clk, posedge rst) begin
             reg_vol  [i] <= 0;
         end
     end else if(cen) begin
-        i <= 0;
         if( up_fnumlo ) reg_fnum[up_ch][7:0] <= din;
         if( up_fnumhi ) { reg_sus[up_ch], reg_keyon[up_ch], reg_block[up_ch], reg_fnum[up_ch][8] } <= din[5:0];
         if( up_inst   ) { reg_inst[up_ch], reg_vol[up_ch] } <= din;

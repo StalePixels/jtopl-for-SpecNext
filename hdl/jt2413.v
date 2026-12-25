@@ -1,3 +1,12 @@
+// SMS for SpecNext
+//
+// The YM2413, from JTOPL, hdl/jt2413.v at
+// 526eacdf83defe722bf6b03f9cce67455bbd0a56, with these changes:
+// - the depths of the tremolo and the vibrato are the large ones of the OPL2
+//   always: this chip has no register for them
+//
+// The original header, with its licence, follows.
+
 /*  This file is part of JTOPL.
 
     JTOPL is free software: you can redistribute it and/or modify
@@ -64,7 +73,7 @@ wire          amen_IV;
 wire  [ 5:0]  tl_IV;
 wire  [ 9:0]  eg_V;
 // Global values
-wire          am_dep, vib_dep, rhy_en;
+wire          rhy_en;
 // Operator
 wire  [ 2:0]  fb_I;
 wire  [ 1:0]  wavsel_I;
@@ -109,8 +118,8 @@ jtopll_mmr #(.OPL_TYPE(OPL_TYPE)) u_mmr(
     .amen_IV    ( amen_IV       ),
     .viben_I    ( viben_I       ),
     // Global Values
-    .am_dep     ( am_dep        ),
-    .vib_dep    ( vib_dep       ),
+    .am_dep     (               ),
+    .vib_dep    (               ),
     // Timbre
     .fb_I       ( fb_I          ),
     .con_I      ( con_I         )
@@ -138,7 +147,7 @@ jtopl_pg u_pg(
     .mul_II     ( mul_II        ),
     // phase modulation from LFO (vibrato at 6.4Hz)
     .vib_cnt    ( vib_cnt       ),
-    .vib_dep    ( vib_dep       ),
+    .vib_dep    ( 1'b1          ),
     .viben_I    ( viben_I       ),
     // phase operation
     .pg_rst_II  ( pg_rst_II     ),
@@ -168,7 +177,7 @@ jtopl_eg u_eg(
     .block_I    ( block_I       ),
     .lfo_mod    ( trem          ),
     .amsen_IV   ( amen_IV       ),
-    .ams_IV     ( am_dep        ),
+    .ams_IV     ( 1'b1          ),
     .tl_IV      ( tl_IV         ),
     .ksl_IV     ( ksl_IV        ),
     .eg_V       ( eg_V          ),
@@ -210,4 +219,3 @@ jtopl_acc u_acc(
 );
 
 endmodule
-    

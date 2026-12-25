@@ -1,3 +1,12 @@
+// SMS for SpecNext
+//
+// The YM2413's registers and instruments, from JTOPL, hdl/jtopll_reg.v at
+// 526eacdf83defe722bf6b03f9cce67455bbd0a56, with these changes:
+// - the release after a key goes up is that of the chip, with its sustain
+//   bit, as emu2413 (github.com/digital-sound-antiques/emu2413) describes it
+//
+// The original header, with its licence, follows.
+
 /* This file is part of JTOPL
 
     JTOPL program is free software: you can redistribute it and/or modify
@@ -75,10 +84,11 @@ module jtopll_reg(
 localparam CH=9;
 
 
-reg  [ 5:0] rhy_csr;
 wire        rhy_oen, rhyon_csr;
 wire [ 2:0] subslot;
 wire [ 3:0] vol_I;     // channel volume
+wire [ 3:0] patch_rr;
+wire        sus_en, pre_keyon;
 
 wire [ 5:0] tl_I;
 wire [ 1:0] ksl_I;
@@ -145,7 +155,15 @@ assign tl_I                 =
 assign wavsel_I[0]          = patch[ inst_sel ][ op ? 28 : 27];
 assign fb_I                 = op ? 3'd0 : patch[ inst_sel ][ 24 +: 3 ];
 assign { arate_I, drate_I } = patch[ inst_sel ][ (op ? 40 : 32) +: 8 ];
-assign { sl_I, rrate_I    } = patch[ inst_sel ][ op ? 56 : 48 +: 8 ];
+assign { sl_I, patch_rr   } = patch[ inst_sel ][ op ? 56 : 48 +: 8 ];
+
+// With the key up, a carrier has the rate 5 when the channel's sustain bit is
+// set, its own with a sustained tone, and 7 with a percussive one. A modulator
+// stays where it is. The single rhythm instruments are like carriers.
+assign rrate_I              = keyon_I ? patch_rr :
+    !(op || (rhy_oen && !slot[12])) ? 4'd0 :
+    sus_en   ? 4'd5 :
+    en_sus_I ? patch_rr : 4'd7;
 
 always @(posedge clk, posedge rst) begin
     if( rst ) begin
@@ -164,7 +182,6 @@ jtopl_sh_rst #(.width(2+1+6),.stages(3)) u_iv(
 );
 
 // Memory for CH registers
-wire sus_en, pre_keyon;
 
 assign con_I   = rhy_oen && !slot[12]; // slot 12 = BD, which uses modulation
                 // slots 13/14 as rhythm, need to be added in the accumulator, so con_I is set to 1
